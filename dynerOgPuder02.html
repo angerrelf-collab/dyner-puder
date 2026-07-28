@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Varer Tælle System - 3 Lokationer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+        }
+
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .location-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .location-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .location-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #f0f0f0;
+        }
+
+        .location-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.8rem;
+        }
+
+        .location1 .location-icon { background: #ff6b6b; }
+        .location2 .location-icon { background: #4ecdc4; }
+        .location3 .location-icon { background: #45b7d1; }
+
+        .location-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .items-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .item-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .item-card:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .item-name-input {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .item-name-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .item-counter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .counter-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            min-width: 80px;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .counter-display.pulse {
+            animation: pulse 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            min-width: 50px;
+        }
+
+        .btn-increment {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-increment:hover {
+            background: #229954;
+            transform: scale(1.05);
+        }
+
+        .btn-decrement {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-decrement:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #7f8c8d;
+            transform: scale(1.05);
+        }
+
+        .item-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #666;
+            padding-top: 10px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .location-total {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .location-total-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .location-total-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .overall-total {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .overall-total h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .grand-total {
+            font-size: 3.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .export-section {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .export-btn:hover {
+            background: #5a67d8;
+            transform: scale(1.05);
+        }
+
+        .clear-all-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .clear-all-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .locations-grid { 
+                grid-template-columns: 1fr;
+            }
+            .counter-display { font-size: 2rem; }
+            .grand-total { font-size: 2.5rem; }
+            .button-group { flex-wrap: wrap; }
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Multi-Varer Tælle System</h1>
+            <p class="subtitle">Hold styr på 3 forskellige varer på 3 lokationer</p>
+        </header>
+
+        <div class="locations-grid">
+            <!-- Lokation 1 -->
+            <div class="location-card location1">
+                <div class="location-header">
+                    <div class="location-icon">📍</div>
+                    <div class="location-name">Linned rum</div>
+                </div>
+                
+                <div class="items-container">
+                    <!-- Vare 1.1 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <input type="text" class="item-name-input" id="name-1-1" placeholder="Vare 1 navn" value="Vare A">
+                        </div>
+                        <div class="item-counter">
+                            <div class="counter-display" id="counter-1-1">0</div>
+                            <div class="button-group">
+                                <button class="btn btn-decrement" onclick="decrementCounter(1,1)">-1</button>
+                                <button class="btn btn-increment" onclick="incrementCounter(1,1)">+1</button>
+                                <button class="btn btn-reset" onclick="resetCounter(1,1)">Nul</button>
+                            </div>
+                        </div>
+                        <div class="item-stats">
+                            <span>Ændringer: <strong id="changes-1-1">0</strong></span>
+                            <span id="time-1-1">Aldrig</span>
+                        </div>
+                    </div>
+
+                    <!-- Vare 1.2 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <input type="text" class="item-name-input" id="name-1-2" placeholder="Vare 2 navn" value="Vare B">
+                        </div>
+                        <div class="item-counter">
+                            <div class="counter-display" id="counter-1-2">0</div>
+                            <div class="button-group">
+                                <button class="btn btn-decrement" onclick="decrementCounter(1,2)">-1</button>
+                                <button class="btn btn-increment" onclick="incrementCounter(1,2)">+1</button>
+                                <button class="btn btn-reset" onclick="resetCounter(1,2)">Nul</button>
+                            </div>
+                        </div>
+                        <div class="item-stats">
+                            <span>Ændringer: <strong id="changes-1-2">0</strong></span>
+                            <span id="time-1-2">Aldrig</span>
+                        </div>
+                    </div>
+
+                    <!-- Vare 1.3 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <input type="text" class="item-name-input" id="name-1-3" placeholder="Vare 3 navn" value="Vare C">
+                        </div>
+                        <div class="item-counter">
+                            <div class="counter-display" id="counter-1-3">0</div>
+                            <div class="button-group">
+                                <button class="btn btn-decrement" onclick="decrementCounter(1,3)">-1</button>
+                                <button class="btn btn-increment" onclick="incrementCounter(1,3)">+1</button>
+                                <button class="btn btn-reset" onclick="resetCounter(1,3)">Nul</button>
+                            </div>
+                        </div>
+                        <div class="item-stats">
+                            <span>Ændringer: <strong id="changes-1-3">0</strong></span>
+                            <span id="time-1-3">Aldrig</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-total">
+                    <div class="location-total-label">Lokation Total</div>
+                    <div class="location-total-value" id="location-total-1">0</div>
+                </div>
+            </div>
+
+            <!-- Lokation 2 -->
+            <div class="location-card location2">
+                <div class="location-header">
+                    <div class="location-icon">📍</div>
+                    <div class="location-name">Grøn gang</div>
+                </div>
+                
+                <div class="items-container">
+                    <!-- Vare 2.1 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <input type="text" class="item-name-input" id="name-2-1" placeholder="Vare 1 navn" value="Vare A">
+                        </div>
+                        <div class="item-counter">
+                            <div class="counter-display" id="counter-2-1">0</div>
+                            <div class="button-group">
+                                <button class="btn btn-decrement" onclick="decrementCounter(2,1)">-1</button>
+                                <button class="btn btn-increment" onclick="incrementCounter(2,1)">+1</button>
+                                <button class="btn btn-reset" onclick="resetCounter(2,1)">Nul</button>
+                            </div>
+                        </div>
+                        <div class="item-stats">
+                            <span>Ændringer: <strong id="changes-2-1">0</strong></span>
+                            <span id="time-2-1">Aldrig</span>
+                        </div>
+                    </div>
+
+                    <!-- Vare 2.2 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <input type="text" class="item-name-input" id="name-2-2" placeholder="Vare 2 navn" value="Vare B">
+                        </div>
+                        <div class="item-counter">
+                            <div class="counter-display" id="counter-2-2">0</div>
+                            <div class="button-group">
+                                <button class="btn btn-decrement" onclick="decrementCounter(2,2)">-1</button>
+                                <button class="btn btn-increment" onclick="incrementCounter(2,2)">+1</button>
+                                <button class="btn btn-reset" onclick="resetCounter(2,2)">Nul</button>
+                            </div>
+                        </div>
+                        <div class="item-stats">
+                            <span>Ændringer: <strong id="changes-2-2">0</strong></span>
+                            <span id="time-2-2">Aldrig</span>
+                        </div>
+                    </div>
+
+                    <!-- Vare 2.3 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <input type="text" class="item-name-input" id="name-2-3" placeholder="Vare 3 navn" value="Vare C">
+                        </div>
+                        <div class="item-counter">
+                            <div class="counter-display" id="counter-2-3">0</div>
+                            <div class="button-group">
+                                <button class="btn btn-decrement" onclick="decrementCounter(2,3)">-1</button>
+                                <button class="btn btn-increment" onclick="incrementCounter(2,3)">+1</button>
+                                <button class="btn btn-reset" onclick="resetCounter(2,3)">Nul</button>
+                            </div>
+                        </div>
+                        <div class="item-stats">
+                            <span>Ændringer: <strong id="changes-2-3">0</strong></span>
+                            <span id="time-2-3">Aldrig</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-total">
+                    <div class="location-total-label">Lokation Total</div>
+                    <div class="location-total-value" id="location-total-2">0</div>
+                </div>
+            </div>
+
+            <!-- Lokation 3 -->
+            <div class="location-card location3">
+                <div class="location-header">
+                    <div class="location-icon">📍</div>
+                    <div class="location-name">Gul væg</div>
+                </div>
+                
+                <div class="items-container">
+                    <!-- Vare 3.1 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <input type="text" class="item-name-input" id="name-3-1" placeholder="Vare 1 navn" value="Vare A">
+                        </div>
+                        <div class="item-counter">
+                            <div class="counter-display" id="counter-3-1">0</div>
+                            <div class="button-group">
+                                <button class="btn btn-decrement" onclick="decrementCounter(3,1)">-1</button>
+                                <button class="btn btn-increment" onclick="incrementCounter(3,1)">+1</button>
+                                <button class="btn btn-reset" onclick="resetCounter(3,1)">Nul</button>
+                            </div>
+                        </div>
+                        <div class="item-stats">
+                            <span>Ændringer: <strong id="changes-3-1">0</strong></span>
+                            <span id="time-3-1">Aldrig</span>
+                        </div>
+                    </div>
+
+                    <!-- Vare 3.2 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <input type="text" class="item-name-input" id="name-3-2" placeholder="Vare 2 navn" value="Vare B">
+                        </div>
+                        <div class="item-counter">
+                            <div class="counter-display" id="counter-3-2">0</div>
+                            <div class="button-group">
+                                <button class="btn btn-decrement" onclick="decrementCounter(3,2)">-1</button>
+                                <button class="btn btn-increment" onclick="incrementCounter(3,2)">+1</button>
+                                <button class="btn btn-reset" onclick="resetCounter(3,2)">Nul</button>
+                            </div>
+                        </div>
+                        <div class="item-stats">
+                            <span>Ændringer: <strong id="changes-3-2">0</strong></span>
+                            <span id="time-3-2">Aldrig</span>
+                        </div>
+                    </div>
+
+                    <!-- Vare 3.3 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <input type="text" class="item-name-input" id="name-3-3" placeholder="Vare 3 navn" value="Vare C">
+                        </div>
+                        <div class="item-counter">
+                            <div class="counter-display" id="counter-3-3">0</div>
+                            <div class="button-group">
+                                <button class="btn btn-decrement" onclick="decrementCounter(3,3)">-1</button>
+                                <button class="btn btn-increment" onclick="incrementCounter(3,3)">+1</button>
+                                <button class="btn btn-reset" onclick="resetCounter(3,3)">Nul</button>
+                            </div>
+                        </div>
+                        <div class="item-stats">
+                            <span>Ændringer: <strong id="changes-3-3">0</strong></span>
+                            <span id="time-3-3">Aldrig</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-total">
+                    <div class="location-total-label">Lokation Total</div>
+                    <div class="location-total-value" id="location-total-3">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overall-total">
+            <h2>📈 Samlet Oversigt</h2>
+            <div class="grand-total" id="grandTotal">0</div>
+            <p style="color: #666; margin-bottom: 20px;">Samlet antal på tværs af alle lokationer og varer</p>
+            
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">Lokation 1</div>
+                    <div class="summary-value" id="summary-loc1">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Lokation 2</div>
+                    <div class="summary-value" id="summary-loc2">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Lokation 3</div>
+                    <div class="summary-value" id="summary-loc3">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Vare A Total</div>
+                    <div class="summary-value" id="summary-itemA">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Vare B Total</div>
+                    <div class="summary-value" id="summary-itemB">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Vare C Total</div>
+                    <div class="summary-value" id="summary-itemC">0</div>
+                </div>
+            </div>
+
+            <div class="export-section">
+                <button class="export-btn" onclick="exportData()">📥 Eksporter Detaljeret Rapport</button>
+                <button class="export-btn" onclick="exportSimple()">📋 Eksporter Simpel Oversigt</button>
+                <button class="clear-all-btn" onclick="clearAll()">🗑️ Nulstil Alt</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data structure: counters[location][item] = {value, changes, lastUpdate}
+        let counters = {
+            1: { 1: { value: 0, changes: 0, lastUpdate: null }, 2: { value: 0, changes: 0, lastUpdate: null }, 3: { value: 0, changes: 0, lastUpdate: null } },
+            2: { 1: { value: 0, changes: 0, lastUpdate: null }, 2: { value: 0, changes: 0, lastUpdate: null }, 3: { value: 0, changes: 0, lastUpdate: null } },
+            3: { 1: { value: 0, changes: 0, lastUpdate: null }, 2: { value: 0, changes: 0, lastUpdate: null }, 3: { value: 0, changes: 0, lastUpdate: null } }
+        };
+
+        // Load data from localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('multiCounterData');
+            if (savedData) {
+                counters = JSON.parse(savedData);
+                updateAllDisplays();
+            }
+            
+            // Load item names
+            const savedNames = localStorage.getItem('itemNames');
+            if (savedNames) {
+                const names = JSON.parse(savedNames);
+                for (let loc = 1; loc <= 3; loc++) {
+                    for (let item = 1; item <= 3; item++) {
+                        const nameInput = document.getElementById(`name-${loc}-${item}`);
+                        if (nameInput && names[loc] && names[loc][item]) {
+                            nameInput.value = names[loc][item];
+                        }
+                    }
+                }
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('multiCounterData', JSON.stringify(counters));
+            
+            // Save item names
+            const names = {};
+            for (let loc = 1; loc <= 3; loc++) {
+                names[loc] = {};
+                for (let item = 1; item <= 3; item++) {
+                    const nameInput = document.getElementById(`name-${loc}-${item}`);
+                    names[loc][item] = nameInput ? nameInput.value : `Vare ${item}`;
+                }
+            }
+            localStorage.setItem('itemNames', JSON.stringify(names));
+        }
+
+        // Increment counter
+        function incrementCounter(location, item) {
+            counters[location][item].value++;
+            counters[location][item].changes++;
+            counters[location][item].lastUpdate = new Date().toLocaleTimeString('da-DK');
+            updateDisplay(location, item);
+            animateCounter(location, item);
+            updateAllTotals();
+            saveData();
+        }
+
+        // Decrement counter
+        function decrementCounter(location, item) {
+            if (counters[location][item].value > 0) {
+                counters[location][item].value--;
+                counters[location][item].changes++;
+                counters[location][item].lastUpdate = new Date().toLocaleTimeString('da-DK');
+                updateDisplay(location, item);
+                animateCounter(location, item);
+                updateAllTotals();
+                saveData();
+            }
+        }
+
+        // Reset counter
+        function resetCounter(location, item) {
+            if (confirm(`Er du sikker på, at du vil nulstille denne vare?`)) {
+                counters[location][item].value = 0;
+                counters[location][item].changes++;
+                counters[location][item].lastUpdate = new Date().toLocaleTimeString('da-DK');
+                updateDisplay(location, item);
+                animateCounter(location, item);
+                updateAllTotals();
+                saveData();
+            }
+        }
+
+        // Update single display
+        function updateDisplay(location, item) {
+            document.getElementById(`counter-${location}-${item}`).textContent = counters[location][item].value;
+            document.getElementById(`changes-${location}-${item}`).textContent = counters[location][item].changes;
+            document.getElementById(`time-${location}-${item}`).textContent = counters[location][item].lastUpdate || 'Aldrig';
+        }
+
+        // Update all displays
+        function updateAllDisplays() {
+            for (let loc = 1; loc <= 3; loc++) {
+                for (let item = 1; item <= 3; item++) {
+                    updateDisplay(loc, item);
+                }
+            }
+            updateAllTotals();
+        }
+
+        // Update location total
+        function updateLocationTotal(location) {
+            const total = counters[location][1].value + counters[location][2].value + counters[location][3].value;
+            document.getElementById(`location-total-${location}`).textContent = total;
+            document.getElementById(`summary-loc${location}`).textContent = total;
+        }
+
+        // Update item totals
+        function updateItemTotals() {
+            const itemATotal = counters[1][1].value + counters[2][1].value + counters[3][1].value;
+            const itemBTotal = counters[1][2].value + counters[2][2].value + counters[3][2].value;
+            const itemCTotal = counters[1][3].value + counters[2][3].value + counters[3][3].value;
+            
+            document.getElementById('summary-itemA').textContent = itemATotal;
+            document.getElementById('summary-itemB').textContent = itemBTotal;
+            document.getElementById('summary-itemC').textContent = itemCTotal;
+        }
+
+        // Update all totals
+        function updateAllTotals() {
+            // Update location totals
+            for (let loc = 1; loc <= 3; loc++) {
+                updateLocationTotal(loc);
+            }
+            
+            // Update item totals
+            updateItemTotals();
+            
+            // Update grand total
+            let grandTotal = 0;
+            for (let loc = 1; loc <= 3; loc++) {
+                for (let item = 1; item <= 3; item++) {
+                    grandTotal += counters[loc][item].value;
+                }
+            }
+            document.getElementById('grandTotal').textContent = grandTotal;
+        }
+
+        // Animate counter
+        function animateCounter(location, item) {
+            const element = document.getElementById(`counter-${location}-${item}`);
+            element.classList.add('pulse');
+            setTimeout(() => {
+                element.classList.remove('pulse');
+            }, 300);
+        }
+
+        // Export detailed data
+        function exportData() {
+            let exportText = `DETALJERET TÆLLE RAPPORT
+========================
+Genereret: ${new Date().toLocaleString('da-DK')}
+
+
+LOKATION 1:
+-----------
+`;
+            for (let item = 1; item <= 3; item++) {
+                const name = document.getElementById(`name-1-${item}`).value || `Vare ${item}`;
+                exportText += `${name}: ${counters[1][item].value} (Ændringer: ${counters[1][item].changes}, Sidst: ${counters[1][item].lastUpdate || 'Aldrig'})\n`;
+            }
+            exportText += `Lokation 1 Total: ${counters[1][1].value + counters[1][2].value + counters[1][3].value}\n\n`;
+
+            exportText += `LOKATION 2:\n-----------\n`;
+            for (let item = 1; item <= 3; item++) {
+                const name = document.getElementById(`name-2-${item}`).value || `Vare ${item}`;
+                exportText += `${name}: ${counters[2][item].value} (Ændringer: ${counters[2][item].changes}, Sidst: ${counters[2][item].lastUpdate || 'Aldrig'})\n`;
+            }
+            exportText += `Lokation 2 Total: ${counters[2][1].value + counters[2][2].value + counters[2][3].value}\n\n`;
+
+            exportText += `LOKATION 3:\n-----------\n`;
+            for (let item = 1; item <= 3; item++) {
+                const name = document.getElementById(`name-3-${item}`).value || `Vare ${item}`;
+                exportText += `${name}: ${counters[3][item].value} (Ændringer: ${counters[3][item].changes}, Sidst: ${counters[3][item].lastUpdate || 'Aldrig'})\n`;
+            }
+            exportText += `Lokation 3 Total: ${counters[3][1].value + counters[3][2].value + counters[3][3].value}\n\n`;
+
+            exportText += `VARE TOTALER:\n-------------\n`;
+            const itemATotal = counters[1][1].value + counters[2][1].value + counters[3][1].value;
+            const itemBTotal = counters[1][2].value + counters[2][2].value + counters[3][2].value;
+            const itemCTotal = counters[1][3].value + counters[2][3].value + counters[3][3].value;
+            
+            exportText += `${document.getElementById('name-1-1').value || 'Vare A'} (total): ${itemATotal}\n`;
+            exportText += `${document.getElementById('name-1-2').value || 'Vare B'} (total): ${itemBTotal}\n`;
+            exportText += `${document.getElementById('name-1-3').value || 'Vare C'} (total): ${itemCTotal}\n\n`;
+
+            let grandTotal = 0;
+            for (let loc = 1; loc <= 3; loc++) {
+                for (let item = 1; item <= 3; item++) {
+                    grandTotal += counters[loc][item].value;
+                }
+            }
+            exportText += `GRAND TOTAL: ${grandTotal}`;
+
+            downloadFile(exportText, `detaljeret_taelle_rapport_${new Date().toISOString().split('T')[0]}.txt`);
+        }
+
+        // Export simple overview
+        function exportSimple() {
+            let exportText = `SIMPEL TÆLLE OVERSIGT
+=======================
+Genereret: ${new Date().toLocaleString('da-DK')}
+
+`;
+            for (let loc = 1; loc <= 3; loc++) {
+                exportText += `Lokation ${loc}:\n`;
+                for (let item = 1; item <= 3; item++) {
+                    const name = document.getElementById(`name-${loc}-${item}`).value || `Vare ${item}`;
+                    exportText += `  ${name}: ${counters[loc][item].value}\n`;
+                }
+                const locTotal = counters[loc][1].value + counters[loc][2].value + counters[loc][3].value;
+                exportText += `  Total: ${locTotal}\n\n`;
+            }
+
+            let grandTotal = 0;
+            for (let loc = 1; loc <= 3; loc++) {
+                for (let item = 1; item <= 3; item++) {
+                    grandTotal += counters[loc][item].value;
+                }
+            }
+            exportText += `Grand Total: ${grandTotal}`;
+
+            downloadFile(exportText, `simpel_taelle_oversigt_${new Date().toISOString().split('T')[0]}.txt`);
+        }
+
+        // Download file helper
+        function downloadFile(content, filename) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Clear all data
+        function clearAll() {
+            if (confirm('Er du sikker på, at du vil nulstille ALLE tællere? Denne handling kan ikke fortrydes!')) {
+                for (let loc = 1; loc <= 3; loc++) {
+                    for (let item = 1; item <= 3; item++) {
+                        counters[loc][item].value = 0;
+                        counters[loc][item].changes = 0;
+                        counters[loc][item].lastUpdate = new Date().toLocaleTimeString('da-DK');
+                    }
+                }
+                updateAllDisplays();
+                saveData();
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            
+            // Location shortcuts (1-3)
+            if (e.key >= '1' && e.key <= '3') {
+                const loc = parseInt(e.key);
+                if (e.shiftKey && e.ctrlKey && e.altKey) {
+                    // Shift+Ctrl+Alt+1/2/3: Increment all items in location
+                    for (let item = 1; item <= 3; item++) {
+                        incrementCounter(loc, item);
+                    }
+                }
+            }
+            
+            // Item shortcuts with location modifier
+            if (e.key >= 'a' && e.key <= 'c') {
+                const item = e.key === 'a' ? 1 : e.key === 'b' ? 2 : 3;
+                if (e.shiftKey) {
+                    // Shift+a/b/c: Increment item 1 in all locations
+                    for (let loc = 1; loc <= 3; loc++) {
+                        incrementCounter(loc, item);
+                    }
+                }
+            }
+        });
+
+        // Auto-save every 30 seconds
+        setInterval(saveData, 30000);
+
+        // Save on page unload
+        window.addEventListener('beforeunload', saveData);
+
+        // Initialize
+        loadData();
+    </script>
+</body>
+</html>
