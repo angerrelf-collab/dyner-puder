@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dyner og Puder — Firebase demo</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding: 2rem; max-width: 760px; margin: auto; }
+    h1 { margin-bottom: 0.2rem }
+    p.lead { color: #444; }
+    .controls { margin-top: 1rem; }
+    select, button, textarea { font-size: 1rem; }
+    #status { margin-top: 1rem; color: #064e3b; }
+    .box { border: 1px solid #ddd; padding: 1rem; border-radius: 8px; background: #fff; }
+    .flex { display:flex; gap:0.5rem; align-items:center; }
+    .half { flex:1 }
+    textarea { width:100%; height:120px; font-family: monospace; }
+    footer { margin-top:2rem; color:#666; font-size:0.9rem }
+    .item { margin-bottom: .5rem; }
+    button.small { padding: 0.5rem 0.75rem; }
+  </style>
+</head>
+<body>
+  <h1>Dyner og Puder — Firebase demo</h1>
+  <p class="lead">Denne side forbinder til Firebase Realtime Database for at gemme og synkronisere tællerdata live mellem besøgende. Hvis du ikke vil konfigurere Firebase nu kan du bruge <strong>lokal demo</strong> (localStorage) for at vise en fungerende app.</p>
+
+  <div class="box">
+    <h2>Opsætning</h2>
+    <ol>
+      <li>Gå til <a href="https://console.firebase.google.com" target="_blank" rel="noreferrer">Firebase Console</a> og opret et nyt projekt.</li>
+      <li>Under <strong>Build → Realtime Database</strong> opret databasen. Til demo kan du bruge test‑regler (se nedenfor).</li>
+      <li>Tilføj en web‑app i Project Settings → Your apps → Add web app og kopier <code>firebaseConfig</code> objektet.</li>
+      <li>Indsæt JSON i tekstboksen og klik <em>Forbind</em>.</li>
+    </ol>
+
+    <p><strong>Test‑regler (kun demo):</strong></p>
+    <pre style="background:#f6f8fa;padding:0.5rem;border-radius:4px">{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}</pre>
+
+    <label for="config">Indsæt firebaseConfig (JSON):</label>
+    <textarea id="config" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
+    <div style="margin-top:0.5rem" class="flex">
+      <button id="connectBtn">Forbind</button>
+      <button id="clearBtn" class="small">Ryd gemt config</button>
+      <button id="localBtn" class="small">Kør lokal demo</button>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <div class="box" style="margin-top:1rem">
+    <h2>Interaktion</h2>
+    <div class="controls">
+      <label>Vælg vare</label>
+      <select id="itemSelect">
+        <option value="dyne">Dyne</option>
+        <option value="pude">Pude</option>
+      </select>
+      <button id="incBtn">Tæl +1</button>
+    </div>
+
+    <div id="items" style="margin-top:1rem">
+      <h3>Aktuel status</h3>
+      <div id="dyne" class="item">Dyner: <span class="count">0</span></div>
+      <div id="pude" class="item">Puder: <span class="count">0</span></div>
+    </div>
+  </div>
+
+  <footer>
+    Når du har forbundet med Firebase vil ændringer blive synkroniseret live til alle besøgende. Husk at skifte til sikre DB‑regler og autentificering før produktion.
+  </footer>
+
+  <!-- Firebase SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    function setStatus(msg, isError) {
+      statusEl.textContent = msg || '';
+      statusEl.style.color = isError ? '#9b1c1c' : '#064e3b';
+    }
+
+    const configTextarea = document.getElementById('config');
+    const connectBtn = document.getElementById('connectBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const localBtn = document.getElementById('localBtn');
+    const incBtn = document.getElementById('incBtn');
+    const itemSelect = document.getElementById('itemSelect');
+
+    let countsRef = null;
+    let usingLocal = false;
+
+    // load saved config from localStorage
+    const saved = localStorage.getItem('dyner_puder_firebaseConfig');
+    if (saved) configTextarea.value = saved;
+
+    connectBtn.addEventListener('click', () => {
+      const txt = configTextarea.value.trim();
+      if (!txt) { setStatus('Indsæt firebaseConfig JSON først.', true); return; }
+      try {
+        const cfg = JSON.parse(txt);
+        localStorage.setItem('dyner_puder_firebaseConfig', txt);
+        initFirebase(cfg);
+      } catch (err) {
+        setStatus('Ugyldig JSON: ' + err.message, true);
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      localStorage.removeItem('dyner_puder_firebaseConfig');
+      configTextarea.value = '';
+      setStatus('Gemt config fjernet.');
+    });
+
+    localBtn.addEventListener('click', () => {
+      usingLocal = true;
+      setupLocal();
+      setStatus('Kører i lokal demo‑tilstand (kun denne browser).');
+    });
+
+    function setupLocal() {
+      const data = JSON.parse(localStorage.getItem('dyner_puder_counts') || '{}');
+      if (data.dyne == null) data.dyne = 0;
+      if (data.pude == null) data.pude = 0;
+      updateUI(data);
+    }
+
+    function saveLocalCounts(data) {
+      localStorage.setItem('dyner_puder_counts', JSON.stringify(data));
+      updateUI(data);
+    }
+
+    function initFirebase(cfg) {
+      try {
+        if (window.firebase && firebase.apps && firebase.apps.length) {
+          // already initialized
+        }
+        firebase.initializeApp(cfg);
+        const db = firebase.database();
+        countsRef = db.ref('counts');
+
+        countsRef.once('value').then(snap => {
+          if (!snap.exists()) {
+            countsRef.set({ dyne: 0, pude: 0 });
+          }
+        }).catch(err => { console.error(err); setStatus('Fejl ved læsning/skrivning: ' + err.message, true); });
+
+        countsRef.on('value', snapshot => {
+          const data = snapshot.val() || { dyne:0, pude:0 };
+          updateUI(data);
+          setStatus('Forbundet til Firebase — realtime opdateringer modtages.');
+          usingLocal = false;
+        });
+      } catch (err) {
+        console.error(err);
+        setStatus('Kunne ikke initialisere Firebase: ' + err.message, true);
+      }
+    }
+
+    function updateUI(data) {
+      ['dyne','pude'].forEach(k => {
+        const el = document.querySelector('#' + k + ' .count');
+        if (el) el.textContent = (data[k] == null ? 0 : data[k]);
+      });
+    }
+
+    async function incrementItem(key) {
+      if (usingLocal) {
+        const cur = JSON.parse(localStorage.getItem('dyner_puder_counts') || '{}');
+        cur[key] = (cur[key] || 0) + 1;
+        saveLocalCounts(cur);
+        return;
+      }
+      if (!countsRef) { setStatus('Ikke forbundet. Indsæt firebaseConfig eller kør lokal demo.', true); return; }
+      const itemRef = countsRef.child(key);
+      try {
+        await itemRef.transaction(current => {
+          return (current || 0) + 1;
+        });
+      } catch (err) {
+        console.error(err);
+        setStatus('Fejl ved opdatering: ' + err.message, true);
+      }
+    }
+
+    incBtn.addEventListener('click', () => {
+      const key = itemSelect.value;
+      incrementItem(key);
+    });
+
+    // initial local setup if no config
+    if (!saved) setupLocal();
+  </script>
+</body>
+</html>
